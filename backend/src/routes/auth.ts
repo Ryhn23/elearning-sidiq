@@ -10,7 +10,6 @@ import { sendPasswordReset, sendWelcomeEmail, APP_URL } from '../services/email'
 
 const authRoute = new OpenAPIHono();
 const SECRET = process.env.JWT_SECRET || 'super-secret-elearning-key';
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'refresh-secret-elearning-key';
 
 const ACCESS_EXPIRY = '15m';
 const REFRESH_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 hari

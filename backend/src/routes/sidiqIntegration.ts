@@ -1,14 +1,15 @@
-import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { db } from '../db';
 import { users, refreshTokens, sidiqSyncQueue } from '../db/schema';
-import { eq, sql, count } from 'drizzle-orm';
+import { eq, count } from 'drizzle-orm';
 import {
   verifySsoTicket,
   pullDirectoryFromSidiq,
   pullPelajaranFromSidiq,
   processSyncQueue,
+  fetchSidiqBranding,
 } from '../services/sidiqClient';
 import { authMiddleware, roleMiddleware } from '../middleware/jwt';
 
@@ -190,6 +191,15 @@ router.get('/status', authMiddleware, roleMiddleware(['admin']), async (c) => {
     failedSyncQueue: failedCount?.value ?? 0,
     status: 'connected',
   });
+});
+
+// ============================================================================
+// 6. GET /branding — Branding publik (nama pesantren & background login SIDIQ)
+// ============================================================================
+router.get('/branding', async (c) => {
+  const branding = await fetchSidiqBranding();
+  c.header('Cache-Control', 'public, max-age=300');
+  return c.json(branding);
 });
 
 export default router;

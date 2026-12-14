@@ -39,48 +39,6 @@ async function isEnrolled(userId: string, courseId: string) {
   return !!row;
 }
 
-const InstructorSchema = z.object({
-  id: z.string().uuid(),
-  name: z.string(),
-  email: z.string().email().optional(),
-  bio: z.string().nullable().optional(),
-  avatarUrl: z.string().nullable().optional(),
-});
-
-const CategoryOutSchema = z.object({
-  id: z.string().uuid(),
-  name: z.string(),
-  slug: z.string(),
-});
-
-const LessonMetaSchema = z.object({
-  id: z.string().uuid(),
-  title: z.string(),
-  type: z.string(),
-  sortOrder: z.number(),
-  isVisible: z.boolean(),
-  isFreePreview: z.boolean(),
-  durationMinutes: z.number().nullable(),
-});
-
-const CourseCardSchema = z.object({
-  id: z.string().uuid(),
-  slug: z.string(),
-  title: z.string(),
-  shortDescription: z.string().nullable(),
-  thumbnailUrl: z.string().nullable(),
-  level: z.string(),
-  language: z.string(),
-  estimatedHours: z.number().nullable(),
-  price: z.number(),
-  totalEnrolled: z.number(),
-  averageRating: z.number(),
-  totalReviews: z.number(),
-  status: z.string(),
-  instructor: InstructorSchema,
-  category: CategoryOutSchema.nullable(),
-});
-
 // ============================================================
 // GET / — Catalog (public): list kursus published
 // ============================================================
@@ -390,7 +348,6 @@ async function buildCourseDetail(courseId: string, includeContent: boolean) {
   }
 
   // Reviews (untuk halaman detail)
-  const [avgRow] = await db.select({ value: sql<number>`coalesce(avg(${courseReviews.rating}), 0)` }).from(courseReviews).where(eq(courseReviews.courseId, courseId));
   const reviewRows = await db
     .select({ review: courseReviews, author: users })
     .from(courseReviews)

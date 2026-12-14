@@ -24,7 +24,7 @@ import notificationRoutes from './routes/notification';
 import userRoutes from './routes/user';
 import analyticsRoutes from './routes/analytics';
 import sidiqIntegrationRoutes from './routes/sidiqIntegration';
-import { ensureUploadDirs, UPLOAD_DIR } from './services/storage';
+import { UPLOAD_DIR } from './services/storage';
 import { rateLimit } from './middleware/rateLimit';
 import { checkDatabase } from './db';
 

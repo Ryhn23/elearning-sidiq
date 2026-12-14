@@ -541,7 +541,6 @@ quizRoutes.openapi(submitAttemptRoute, async (c) => {
     totalMax += question.points ?? 0;
 
     const options = await db.select().from(quizOptions).where(eq(quizOptions.questionId, question.id));
-    const optionMap = new Map(options.map((o) => [o.id, o]));
 
     let isCorrect: boolean | null = null;
     let earned = 0;

@@ -11,7 +11,7 @@ import {
   assignments,
   assignmentSubmissions,
 } from '../db/schema';
-import { eq, and, count, inArray, isNotNull, sql } from 'drizzle-orm';
+import { eq, and, count, inArray, isNotNull } from 'drizzle-orm';
 import { generateCertificate } from './certificate';
 import { enqueueGradeSync } from './sidiqClient';
 

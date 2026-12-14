@@ -16,3 +16,8 @@ backups/
 # Logs & OS
 *.log
 .DS_Store
+
+# Test & coverage artifacts
+coverage/
+playwright-report/
+test-results/

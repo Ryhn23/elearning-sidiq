@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { db } from '../db';
 import { users, sidiqSyncQueue } from '../db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 const SIDIQ_API_URL = process.env.SIDIQ_API_URL || 'https://hono-backend-staging.nextray.workers.dev';
 const SIDIQ_SYNC_SECRET = process.env.SIDIQ_SYNC_SECRET || 'default-elearning-secret-key-change-me';
@@ -302,4 +302,65 @@ export async function pullPelajaranFromSidiq(): Promise<{
   } catch (err: any) {
     return { success: false, error: err.message };
   }
+}
+
+export interface SidiqBranding {
+  pesantrenName: string;
+  loginBackgroundUrl: string;
+}
+
+const BRANDING_CACHE_TTL_MS = 5 * 60 * 1000;
+let brandingCache: { data: SidiqBranding; expiresAt: number } | null = null;
+
+function sanitizeBrandingUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('https://') || trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  return '';
+}
+
+/**
+ * Ambil nama pesantren & background login dari SIDIQ ERP (cache in-memory 5 menit).
+ * Selalu mengembalikan fallback aman jika SIDIQ tidak dapat dihubungi.
+ */
+export async function fetchSidiqBranding(): Promise<SidiqBranding> {
+  if (brandingCache && Date.now() < brandingCache.expiresAt) {
+    return brandingCache.data;
+  }
+
+  let pesantrenName = 'Pondok Pesantren';
+  let loginBackgroundUrl = '';
+
+  const [adminRes, themeRes] = await Promise.allSettled([
+    fetch(`${SIDIQ_API_URL}/api/v1/administrasi`, { signal: AbortSignal.timeout(2500) }),
+    fetch(`${SIDIQ_API_URL}/api/v1/theme-settings`, { signal: AbortSignal.timeout(2500) }),
+  ]);
+
+  if (adminRes.status === 'fulfilled' && adminRes.value.ok) {
+    try {
+      const adminJson = (await adminRes.value.json()) as any;
+      const first = adminJson?.data?.[0];
+      const name = first?.nama_pesantren || first?.nama;
+      if (typeof name === 'string' && name.trim()) {
+        pesantrenName = name.trim();
+      }
+    } catch {
+      /* abaikan error parse, gunakan fallback */
+    }
+  }
+
+  if (themeRes.status === 'fulfilled' && themeRes.value.ok) {
+    try {
+      const themeJson = (await themeRes.value.json()) as any;
+      loginBackgroundUrl = sanitizeBrandingUrl(themeJson?.data?.loginBackgroundUrl);
+    } catch {
+      /* abaikan error parse, gunakan fallback */
+    }
+  }
+
+  const data: SidiqBranding = { pesantrenName, loginBackgroundUrl };
+  brandingCache = { data, expiresAt: Date.now() + BRANDING_CACHE_TTL_MS };
+  return data;
 }

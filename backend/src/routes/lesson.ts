@@ -1,7 +1,7 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import { db } from '../db';
 import { courses, courseSections, lessons, lessonContents, enrollments, lessonProgress } from '../db/schema';
-import { eq, and, asc, count, inArray } from 'drizzle-orm';
+import { eq, and, count } from 'drizzle-orm';
 import { authMiddleware } from '../middleware/jwt';
 import { recalculateProgress } from '../services/progress';
 import { sanitizeHtml } from '../lib/sanitize';

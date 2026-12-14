@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, text, timestamp, pgEnum, integer, real, boolean, bigint, unique, primaryKey } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, text, timestamp, pgEnum, integer, real, boolean, bigint, unique } from 'drizzle-orm/pg-core';
 
 // ============================================================
 // ENUMS

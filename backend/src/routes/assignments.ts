@@ -4,7 +4,7 @@ import {
   courses, courseSections, lessons, assignments, assignmentSubmissions,
   lessonProgress, enrollments, users,
 } from '../db/schema';
-import { eq, and, desc, sql } from 'drizzle-orm';
+import { eq, and, desc } from 'drizzle-orm';
 import { authMiddleware } from '../middleware/jwt';
 import { streamToFile } from '../services/storage';
 import { parseMultipart } from '../services/multipart';

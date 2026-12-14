@@ -3,7 +3,7 @@ import { db } from '../db';
 import {
   courses, courseSections, lessons, discussions, discussionReplies, notifications, users, enrollments,
 } from '../db/schema';
-import { eq, and, desc, sql, inArray } from 'drizzle-orm';
+import { eq, and, desc, sql } from 'drizzle-orm';
 import { authMiddleware } from '../middleware/jwt';
 
 const discussionRoutes = new OpenAPIHono();

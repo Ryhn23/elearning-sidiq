@@ -8,8 +8,6 @@ import crypto from 'crypto';
  */
 export const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
 
-const SUBDIRS = ['videos', 'documents', 'images', 'assignments'];
-
 export function ensureUploadDirs() {
   for (const sub of Object.values(KIND_DIR)) {
     fs.mkdirSync(path.join(UPLOAD_DIR, sub), { recursive: true });
