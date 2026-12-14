@@ -11,7 +11,7 @@ test('Guru: manage nilai (gradebook)', async ({ page }) => {
   await page.goto('/teacher/courses');
   await expect(page).toHaveURL(/\/teacher\/courses/);
 
-  const courseLink = page.locator('a[href^="/teacher/courses/"]').filter({ hasText: 'Lihat gradebook & nilai peserta' }).first();
+  const courseLink = page.locator('a[href^="/teacher/courses/"][href$="/gradebook"]').first();
   await courseLink.click();
   await expect(page).toHaveURL(/\/teacher\/courses\/.+\/gradebook/);
 });

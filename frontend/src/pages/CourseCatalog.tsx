@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Star, Users, BookOpen } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useAuthStore } from '@/store/authStore';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +12,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Pagination } from '@/components/ui/Pagination';
 import { formatPrice } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { AppShell } from '@/components/layout/AppShell';
 import type { CourseListItem, PaginationMeta } from '@/types/api';
 
 interface CatalogResponse {
@@ -19,6 +21,7 @@ interface CatalogResponse {
 }
 
 export default function CourseCatalog() {
+  const token = useAuthStore((s) => s.token);
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const page = Number(searchParams.get('page') ?? '1');
@@ -62,96 +65,69 @@ export default function CourseCatalog() {
   const courses = data?.data ?? [];
   const pagination = data?.pagination;
 
-  return (
-    <div className="space-y-6 w-full pb-10">
-      {/* Standard Page Header */}
+  const content = (
+    <div className="space-y-6">
       <PageHeader
-        title="Katalog Kursus & Materi Pembelajaran"
-        subtitle="Jelajahi modul silabus berkualitas dari ustadz dan pengajar berpengalaman Pesantren SIDIQ."
-        icon={BookOpen}
+        title="Katalog Kursus"
+        subtitle="Pilih kursus yang tersedia."
       />
 
-      {/* Hero Filter Bar */}
-      <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-card to-emerald-500/5 p-5 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-          <div className="relative w-full sm:max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setParam('search', e.target.value);
-              }}
-              placeholder="Cari materi, judul kursus, atau nama pengajar..."
-              className="pl-9 rounded-xl bg-background"
-            />
+      {/* Filter Toolbar bersih */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+            <div className="relative w-full sm:max-w-xs">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setParam('search', e.target.value);
+                }}
+                placeholder="Cari kursus atau pengajar..."
+                className="pl-9"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <select
+                value={category}
+                onChange={(e) => setParam('category', e.target.value)}
+                className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="">Semua Kategori</option>
+                {(categories ?? []).map((c) => (
+                  <option key={c.id} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={level}
+                onChange={(e) => setParam('level', e.target.value)}
+                className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="">Semua Level</option>
+                <option value="beginner">Pemula</option>
+                <option value="intermediate">Menengah</option>
+                <option value="advanced">Mahir</option>
+              </select>
+
+              <select
+                value={sort}
+                onChange={(e) => setParam('sort', e.target.value)}
+                className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="newest">Terbaru</option>
+                <option value="popular">Terpopuler</option>
+                <option value="rating">Rating Tertinggi</option>
+              </select>
+            </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <select
-              value={category}
-              onChange={(e) => setParam('category', e.target.value)}
-              className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground focus:border-primary transition-colors"
-            >
-              <option value="">Semua Kategori</option>
-              {(categories ?? []).map((c) => (
-                <option key={c.id} value={c.slug}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={level}
-              onChange={(e) => setParam('level', e.target.value)}
-              className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground focus:border-primary transition-colors"
-            >
-              <option value="">Semua Tingkatan</option>
-              <option value="beginner">Pemula</option>
-              <option value="intermediate">Menengah</option>
-              <option value="advanced">Mahir</option>
-            </select>
-
-            <select
-              value={sort}
-              onChange={(e) => setParam('sort', e.target.value)}
-              className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground focus:border-primary transition-colors"
-            >
-              <option value="newest">Terbaru</option>
-              <option value="popular">Terpopuler</option>
-              <option value="rating">Rating Tertinggi</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Category Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 no-scrollbar">
-          <button
-            onClick={() => setParam('category', '')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-              category === ''
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'bg-card border border-border text-muted-foreground hover:bg-muted'
-            }`}
-          >
-            Semua
-          </button>
-          {(categories ?? []).map((c) => (
-            <button
-              key={c.id}
-              onClick={() => setParam('category', c.slug)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                category === c.slug
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'bg-card border border-border text-muted-foreground hover:bg-muted'
-              }`}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Courses Grid */}
       {isLoading ? (
@@ -253,6 +229,27 @@ export default function CourseCatalog() {
           />
         </div>
       )}
+    </div>
+  );
+
+  if (token) {
+    return <AppShell>{content}</AppShell>;
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
+          <Link to="/" className="flex items-center gap-2.5 font-bold text-primary">
+            <img src="/logo.png" alt="Sidiq Logo" className="h-8 w-8 object-contain" />
+            <span className="text-xl">Sidiq</span>
+          </Link>
+          <Link to="/login">
+            <Button size="sm">Masuk</Button>
+          </Link>
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl p-4 md:p-8">{content}</main>
     </div>
   );
 }

@@ -8,16 +8,18 @@ interface AppShellProps {
 }
 
 /**
- * Kerangka tata letak terpadu (AppShell) selaras dengan SIDIQ ERP:
- * - Desktop Sidebar Collapsible (w-20 / w-64)
- * - Mobile Slide-in Drawer
- * - Integrated Header (h-16) dengan ⌘K Quick Search, Dark Mode, & Avatar Dropdown
- * - Dynamic Main Area Padding
+ * Kerangka tata letak terpadu persis standar SIDIQ ERP:
+ * - Background utama bg-background
+ * - Sidebar collapsible desktop (w-20 / w-64) + mobile drawer
+ * - Header fixed h-16 sejajar dengan lebar sidebar
+ * - Main content area p-4 md:p-8 pt-20 md:pt-24
  */
 export function AppShell({ children }: AppShellProps) {
   const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('elearning_sidebar_collapsed') === 'true';
+      const saved = localStorage.getItem('elearning_sidebar_collapsed');
+      if (saved !== null) return saved === 'true';
+      return typeof window !== 'undefined' ? window.innerWidth < 1024 : false;
     } catch {
       return false;
     }
@@ -37,7 +39,6 @@ export function AppShell({ children }: AppShellProps) {
     });
   };
 
-  // Tutup drawer mobile saat resize ke desktop
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
@@ -49,30 +50,26 @@ export function AppShell({ children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground antialiased">
-      {/* Sidebar (Desktop Collapsible & Mobile Drawer) */}
+    <div className="min-h-screen bg-background text-foreground">
       <Sidebar
         isCollapsed={isCollapsed}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
 
-      {/* Main Wrapper that shifts dynamically with sidebar width */}
       <div
         className={cn(
-          'flex min-h-screen flex-col transition-all duration-300 ease-in-out bg-muted/20',
-          isCollapsed ? 'lg:pl-20' : 'lg:pl-64',
+          'transition-all duration-300',
+          isCollapsed ? 'pl-0 lg:pl-20' : 'pl-0 lg:pl-64',
         )}
       >
-        {/* Sticky Header h-16 */}
         <Header
           isSidebarCollapsed={isCollapsed}
           toggleSidebar={toggleSidebar}
           openMobileSidebar={() => setMobileOpen(true)}
         />
 
-        {/* Page Content Container (Responsive Full-Width Canvas - SIDIQ ERP Standard) */}
-        <main className="flex-1 w-full max-w-[100vw] overflow-x-hidden p-4 md:p-8 pt-6 space-y-6">
+        <main className="p-4 md:p-8 pt-20 md:pt-24 max-w-[100vw] overflow-x-hidden">
           {children}
         </main>
       </div>

@@ -10,6 +10,7 @@ import {
   pullPelajaranFromSidiq,
   processSyncQueue,
   fetchSidiqBranding,
+  fetchSidiqAnnouncements,
 } from '../services/sidiqClient';
 import { authMiddleware, roleMiddleware } from '../middleware/jwt';
 
@@ -194,12 +195,29 @@ router.get('/status', authMiddleware, roleMiddleware(['admin']), async (c) => {
 });
 
 // ============================================================================
-// 6. GET /branding — Branding publik (nama pesantren & background login SIDIQ)
+// 6. GET /branding — Branding publik (nama pesantren, bg login, primaryColor)
 // ============================================================================
 router.get('/branding', async (c) => {
   const branding = await fetchSidiqBranding();
   c.header('Cache-Control', 'public, max-age=300');
   return c.json(branding);
+});
+
+// ============================================================================
+// 7. GET /announcements — Pengumuman aktif dari SIDIQ ERP
+// ============================================================================
+router.get('/announcements', authMiddleware, async (c) => {
+  const payload = c.get('jwtPayload' as never) as { role?: string };
+  const queryTarget = c.req.query('target');
+  const target: 'santri' | 'guru_staf' =
+    queryTarget === 'santri' || queryTarget === 'guru_staf'
+      ? queryTarget
+      : payload?.role === 'student'
+        ? 'santri'
+        : 'guru_staf';
+
+  const data = await fetchSidiqAnnouncements(target);
+  return c.json({ data });
 });
 
 export default router;

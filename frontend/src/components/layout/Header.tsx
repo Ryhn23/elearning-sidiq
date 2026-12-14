@@ -8,13 +8,10 @@ import {
   Search,
   LogOut,
   ExternalLink,
-  BookOpen,
-  GraduationCap,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useTheme } from './ThemeProvider';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +30,7 @@ interface HeaderProps {
 }
 
 export function Header({
+  isSidebarCollapsed = false,
   toggleSidebar,
   openMobileSidebar,
 }: HeaderProps) {
@@ -44,7 +42,6 @@ export function Header({
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Global ⌘K / Ctrl+K keyboard shortcut to focus search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -67,10 +64,10 @@ export function Header({
     user?.role === 'admin'
       ? 'Administrator'
       : user?.role === 'teacher'
-        ? 'Guru / Ustadz'
+        ? 'Guru'
         : 'Santri';
 
-  const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
+  const initials = user?.name ? user.name.substring(0, 2).toUpperCase() : 'U';
 
   const toggleTheme = () => {
     setTheme(isDark ? 'light' : 'dark');
@@ -79,12 +76,11 @@ export function Header({
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 backdrop-blur px-4 md:px-6 transition-all duration-300',
+        'fixed top-0 right-0 z-30 flex h-16 items-center justify-between border-b bg-background/95 backdrop-blur px-4 transition-all duration-300 left-0',
+        isSidebarCollapsed ? 'lg:left-20' : 'lg:left-64',
       )}
     >
-      {/* Left Area: Toggle & Search */}
-      <div className="flex items-center gap-3 flex-1 max-w-xl">
-        {/* Toggle on desktop (collapses sidebar), on mobile opens drawer */}
+      <div className="flex items-center gap-4 flex-1">
         <Button
           variant="ghost"
           size="icon"
@@ -95,107 +91,87 @@ export function Header({
               toggleSidebar();
             }
           }}
-          className="text-muted-foreground hover:text-foreground"
           aria-label="Toggle Sidebar"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-5 w-5 text-muted-foreground" />
         </Button>
 
-        {/* Global Search Bar (with ⌘K shortcut badge) */}
-        <form onSubmit={handleSearchSubmit} className="hidden sm:flex relative w-full max-w-md group">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+        <form onSubmit={handleSearchSubmit} className="hidden md:flex relative w-96 max-w-md group">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input
             ref={searchInputRef}
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari kursus, materi, kuis..."
-            className="h-10 w-full rounded-lg border border-border bg-muted/40 pl-9 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+            placeholder="Cari kursus, materi..."
+            className="flex h-9 w-full rounded-md border border-input bg-muted/50 pl-9 pr-12 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:bg-background focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           />
-          <kbd className="pointer-events-none absolute right-2.5 top-2.5 hidden h-5 select-none items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:flex">
+          <kbd className="pointer-events-none absolute right-2 top-2 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex group-focus-within:hidden">
             <span className="text-xs">⌘</span>K
           </kbd>
         </form>
       </div>
 
-      {/* Right Area: Actions, Theme, Notifications & User Avatar */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        {/* Notifications */}
+      <div className="flex items-center gap-4">
         <NotificationBell />
 
-        {/* Theme Toggle Button (Light/Dark) */}
         <Button
           variant="ghost"
           size="icon"
           onClick={toggleTheme}
-          className="text-muted-foreground hover:text-foreground"
-          title={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+          className="text-muted-foreground"
+          title={isDark ? 'Mode Terang' : 'Mode Gelap'}
           aria-label="Toggle Theme"
         >
-          {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-slate-700" />}
+          {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </Button>
 
-        {/* User Avatar Dropdown Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary ring-offset-background transition-transform hover:scale-105 hover:bg-primary/20 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            <Button
+              variant="ghost"
+              className="relative h-9 w-9 rounded-full bg-primary/10 hover:bg-primary/20 p-0 overflow-hidden"
               aria-label="Menu Pengguna"
             >
-              {userInitial}
-            </button>
+              <span className="font-semibold text-primary">{initials}</span>
+            </Button>
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-semibold leading-none text-foreground">{user?.name ?? 'Pengguna'}</p>
-                <p className="text-xs leading-none text-muted-foreground truncate">{user?.email}</p>
-                <div className="pt-1">
-                  <Badge variant="secondary" className="text-[10px] py-0 px-1.5 font-medium">
-                    {roleLabel}
-                  </Badge>
-                </div>
+                <p className="text-sm font-medium leading-none">{user?.name ?? 'Pengguna'}</p>
+                <p className="text-xs leading-none text-muted-foreground truncate">
+                  {roleLabel} | {user?.email}
+                </p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
 
-            <DropdownMenuItem onClick={() => navigate('/profile')}>
-              <User className="mr-2 h-4 w-4 text-muted-foreground" />
+            <DropdownMenuItem onClick={() => navigate('/profile')} className="cursor-pointer">
+              <User className="mr-2 h-4 w-4" />
               <span>Profil Saya</span>
             </DropdownMenuItem>
 
-            <DropdownMenuItem onClick={() => navigate(user?.role === 'student' ? '/student/courses' : '/teacher/courses')}>
-              <BookOpen className="mr-2 h-4 w-4 text-muted-foreground" />
-              <span>Kursus Saya</span>
-            </DropdownMenuItem>
-
-            <DropdownMenuItem onClick={() => navigate('/courses')}>
-              <GraduationCap className="mr-2 h-4 w-4 text-muted-foreground" />
-              <span>Katalog Kursus</span>
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            {/* Link back to SIDIQ Portal */}
             <DropdownMenuItem
               onClick={() => {
                 const sidiqUrl = import.meta.env.VITE_SIDIQ_URL || 'https://staging.sidiq.pages.dev';
                 window.location.href = sidiqUrl;
               }}
+              className="cursor-pointer"
             >
-              <ExternalLink className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              <span className="text-emerald-700 dark:text-emerald-300 font-medium">Kembali ke SIDIQ ERP</span>
+              <ExternalLink className="mr-2 h-4 w-4" />
+              <span>Kembali ke SIDIQ</span>
             </DropdownMenuItem>
 
             <DropdownMenuSeparator />
 
             <DropdownMenuItem
               onClick={logout}
-              className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+              className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer"
             >
               <LogOut className="mr-2 h-4 w-4" />
-              <span>Keluar</span>
+              <span>Log out</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

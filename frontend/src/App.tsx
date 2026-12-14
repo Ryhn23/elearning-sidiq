@@ -10,7 +10,6 @@ import { RoleDashboard } from '@/components/auth/RoleDashboard';
 import { useSession } from '@/hooks/useSession';
 import { useAuthStore } from '@/store/authStore';
 
-const Landing = lazy(() => import('@/pages/Landing'));
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
@@ -40,11 +39,12 @@ const NotFound = lazy(() => import('@/pages/NotFound'));
 const StudentLayout = lazy(() => import('@/layouts/StudentLayout'));
 const TeacherLayout = lazy(() => import('@/layouts/TeacherLayout'));
 const AdminLayout = lazy(() => import('@/layouts/AdminLayout'));
+const AppShell = lazy(() => import('@/components/layout/AppShell'));
 
 function FullPageLoader() {
   return (
     <div className="flex h-screen items-center justify-center bg-background">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600" />
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
     </div>
   );
 }
@@ -52,11 +52,6 @@ function FullPageLoader() {
 function LoginGate() {
   const token = useAuthStore((s) => s.token);
   return token ? <Navigate to="/dashboard" replace /> : <Login />;
-}
-
-function LandingGate() {
-  const token = useAuthStore((s) => s.token);
-  return token ? <Navigate to="/dashboard" replace /> : <Landing />;
 }
 
 export default function App() {
@@ -82,100 +77,103 @@ function AppRoutes() {
     <Suspense fallback={<FullPageLoader />}>
       <main>
         <Routes>
-              {/* Public */}
-              <Route path="/" element={<LandingGate />} />
-              <Route path="/login" element={<LoginGate />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/auth/google/callback" element={<GoogleCallback />} />
-              <Route path="/sso/launch" element={<SsoLaunch />} />
-              <Route path="/courses" element={<CourseCatalog />} />
-              <Route path="/courses/:slug" element={<CourseDetail />} />
-              <Route path="/verify/:code" element={<VerifyCertificate />} />
+          {/* Public & Auth */}
+          <Route path="/" element={<LoginGate />} />
+          <Route path="/login" element={<LoginGate />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/auth/google/callback" element={<GoogleCallback />} />
+          <Route path="/sso/launch" element={<SsoLaunch />} />
+          <Route path="/courses" element={<CourseCatalog />} />
+          <Route path="/courses/:slug" element={<CourseDetail />} />
+          <Route path="/verify/:code" element={<VerifyCertificate />} />
 
-              {/* Authenticated */}
-              <Route
-                path="/courses/:slug/learn"
-                element={
-                  <RequireAuth>
-                    <CoursePlayer />
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/dashboard"
-                element={
-                  <RequireAuth>
-                    <RoleDashboard />
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <RequireAuth>
-                    <Profile />
-                  </RequireAuth>
-                }
-              />
+          {/* Authenticated */}
+          <Route
+            path="/courses/:slug/learn"
+            element={
+              <RequireAuth>
+                <CoursePlayer />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <RequireAuth>
+                <RoleDashboard />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <AppShell>
+                  <Profile />
+                </AppShell>
+              </RequireAuth>
+            }
+          />
 
-              {/* Student */}
-              <Route
-                path="/student/*"
-                element={
-                  <RequireAuth>
-                    <RequireRole role="student">
-                      <StudentLayout />
-                    </RequireRole>
-                  </RequireAuth>
-                }
-              >
-                <Route index element={<StudentDashboard />} />
-                <Route path="courses" element={<MyCourses />} />
-                <Route path="grades" element={<Grades />} />
-                <Route path="certificates" element={<StudentCertificates />} />
-              </Route>
+          {/* Student */}
+          <Route
+            path="/student/*"
+            element={
+              <RequireAuth>
+                <RequireRole role="student">
+                  <StudentLayout />
+                </RequireRole>
+              </RequireAuth>
+            }
+          >
+            <Route index element={<StudentDashboard />} />
+            <Route path="courses" element={<MyCourses />} />
+            <Route path="grades" element={<Grades />} />
+            <Route path="certificates" element={<StudentCertificates />} />
+          </Route>
 
-              {/* Teacher */}
-              <Route
-                path="/teacher/*"
-                element={
-                  <RequireAuth>
-                    <RequireRole role="teacher">
-                      <TeacherLayout />
-                    </RequireRole>
-                  </RequireAuth>
-                }
-              >
-                <Route index element={<TeacherDashboard />} />
-                <Route path="courses/new" element={<CourseEditor />} />
-                <Route path="courses/:courseId/edit" element={<CourseEditor />} />
-                <Route path="courses/:courseId/students" element={<TeacherStudents />} />
-                <Route path="courses/:courseId/gradebook" element={<Gradebook />} />
-              </Route>
+          {/* Teacher */}
+          <Route
+            path="/teacher/*"
+            element={
+              <RequireAuth>
+                <RequireRole role="teacher">
+                  <TeacherLayout />
+                </RequireRole>
+              </RequireAuth>
+            }
+          >
+            <Route index element={<TeacherDashboard />} />
+            <Route path="courses" element={<TeacherDashboard />} />
+            <Route path="courses/new" element={<CourseEditor />} />
+            <Route path="courses/:courseId/edit" element={<CourseEditor />} />
+            <Route path="courses/:courseId/students" element={<TeacherStudents />} />
+            <Route path="courses/:courseId/gradebook" element={<Gradebook />} />
+          </Route>
 
-              {/* Admin */}
-              <Route
-                path="/admin/*"
-                element={
-                  <RequireAuth>
-                    <RequireRole role="admin">
-                      <AdminLayout />
-                    </RequireRole>
-                  </RequireAuth>
-                }
-              >
-                <Route index element={<AdminDashboard />} />
-                <Route path="users" element={<AdminUsers />} />
-                <Route path="courses" element={<AdminCourses />} />
-                <Route path="categories" element={<AdminCategories />} />
-                <Route path="analytics" element={<AdminAnalytics />} />
-              </Route>
+          {/* Admin */}
+          <Route
+            path="/admin/*"
+            element={
+              <RequireAuth>
+                <RequireRole role="admin">
+                  <AdminLayout />
+                </RequireRole>
+              </RequireAuth>
+            }
+          >
+            <Route index element={<AdminDashboard />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="courses" element={<AdminCourses />} />
+            <Route path="categories" element={<AdminCategories />} />
+            <Route path="analytics" element={<AdminAnalytics />} />
+          </Route>
 
-              {/* Fallback & Root */}
-              <Route path="/unauth" element={<RequireAuth><Navigate to="/login" replace /></RequireAuth>} />
-              <Route path="*" element={<NotFound />} />
+          {/* Fallback */}
+          <Route path="/unauth" element={<RequireAuth><Navigate to="/login" replace /></RequireAuth>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </Suspense>

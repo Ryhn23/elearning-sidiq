@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Users, Download, Search, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Download, Search, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { api } from '@/lib/api';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -106,15 +107,13 @@ export default function TeacherStudents() {
   const suspendedCount = rows.filter((s) => s.status === 'suspended').length;
 
   return (
-    <div className="space-y-6 w-full pb-8">
-      {/* Page Header */}
+    <div className="space-y-6">
       <PageHeader
-        title="Manajemen Siswa (Students)"
-        subtitle="Daftar santri terdaftar dan pemantauan kemajuan belajar materi kursus."
-        icon={Users}
+        title="Daftar Peserta"
+        subtitle="Pantau progres peserta pada kursus ini."
         breadcrumbs={
-          <Link to="/teacher" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
-            <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Dasbor Pengajar
+          <Link to="/teacher" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
+            <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Dasbor
           </Link>
         }
         actions={
@@ -122,66 +121,66 @@ export default function TeacherStudents() {
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 font-semibold"
               loading={exporting}
               onClick={handleExportCsv}
             >
-              <Download className="h-4 w-4" /> Export CSV
+              <Download className="mr-1.5 h-4 w-4" /> Export CSV
             </Button>
           )
         }
       />
 
-      {/* Metric Stat Tiles */}
+      {/* Stat Cards polos */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-primary">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Total Santri</span>
-          <span className="text-2xl font-bold text-foreground">{rows.length}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Total Peserta</span>
+          <div className="text-2xl font-bold text-foreground">{rows.length}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-emerald-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Aktif Belajar</span>
-          <span className="text-2xl font-bold text-emerald-600">{activeCount}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Aktif Belajar</span>
+          <div className="text-2xl font-bold text-foreground">{activeCount}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-blue-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Tuntas / Selesai</span>
-          <span className="text-2xl font-bold text-blue-600">{completedCount}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Selesai</span>
+          <div className="text-2xl font-bold text-foreground">{completedCount}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-amber-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Ditangguhkan</span>
-          <span className="text-2xl font-bold text-amber-600">{suspendedCount}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Ditangguhkan</span>
+          <div className="text-2xl font-bold text-foreground">{suspendedCount}</div>
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      {rows.length > 0 && (
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-          <div className="relative w-full sm:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari santri atau email..."
-              className="pl-9 rounded-xl"
-            />
-          </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-              className="rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground outline-none focus:border-primary transition-colors h-10 w-full sm:w-auto"
-            >
-              <option value="all">Semua Status Siswa</option>
-              <option value="active">Aktif</option>
-              <option value="completed">Selesai</option>
-              <option value="suspended">Ditangguhkan</option>
-            </select>
-          </div>
-        </div>
-      )}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle>Peserta Kursus</CardTitle>
+          <CardDescription>Total {filteredRows.length} peserta tercatat.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {rows.length > 0 && (
+            <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Cari peserta atau email..."
+                  className="pl-9"
+                />
+              </div>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+                className="flex h-9 w-full sm:w-auto rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="all">Semua Status</option>
+                <option value="active">Aktif</option>
+                <option value="completed">Selesai</option>
+                <option value="suspended">Ditangguhkan</option>
+              </select>
+            </div>
+          )}
 
-      {/* Table Container */}
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="overflow-x-auto max-w-[calc(100vw-2rem)] md:max-w-full">
+          <div className="overflow-x-auto">
           {isLoading ? (
             <div className="p-6 space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
@@ -257,8 +256,9 @@ export default function TeacherStudents() {
               </TableBody>
             </Table>
           )}
-        </div>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

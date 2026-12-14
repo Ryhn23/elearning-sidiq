@@ -27,10 +27,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <AuthShell
-      title="Lupa Password"
-      description="Kami akan mengirim tautan untuk mengatur ulang password akun Anda"
-    >
+    <AuthShell title="Lupa Password" description="Reset password akun E-Learning">
       {sent ? (
         <div className="space-y-4 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300">

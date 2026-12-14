@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { ToastProvider } from '@/components/ui/Toast';
 import Login from '@/pages/Login';
 import { api } from '@/lib/api';
 
@@ -14,37 +13,40 @@ vi.mock('@/lib/api', () => ({
 
 function renderLogin() {
   return render(
-    <ToastProvider>
-      <MemoryRouter initialEntries={['/login']}>
-        <Login />
-      </MemoryRouter>
-    </ToastProvider>,
+    <MemoryRouter initialEntries={['/login']}>
+      <Login />
+    </MemoryRouter>,
   );
 }
 
-describe('Login (SIDIQ-aligned)', () => {
+describe('Login (100% SIDIQ-aligned)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     vi.mocked(api.get).mockResolvedValue({
-      data: { pesantrenName: 'Pondok Pesantren', loginBackgroundUrl: '' },
+      data: { pesantrenName: 'Pondok Pesantren', loginBackgroundUrl: '', primaryColor: '' },
     });
   });
 
-  it('merender elemen tampilan SIDIQ (judul, subjudul, footer, dan tombol Masuk Sistem)', async () => {
+  it('merender tampilan ultra-minimal SIDIQ (Sidiq, subjudul, footer, tombol Masuk Sistem)', async () => {
     renderLogin();
 
-    expect(screen.getByRole('heading', { name: 'Sidiq E-Learning' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Sidiq' })).toBeTruthy();
     expect(screen.getByText('Sistem E-Learning Pondok Pesantren')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Masuk Sistem' })).toBeTruthy();
     expect(screen.getByText(/© \d{4} Sidiq\.app/)).toBeTruthy();
     expect(screen.getByText('Dilisensikan untuk Pondok Pesantren')).toBeTruthy();
+
+    // Tidak ada elemen bloat (Google, Daftar, Portal)
+    expect(screen.queryByText(/Google/i)).toBeNull();
+    expect(screen.queryByText(/Daftar Mandiri/i)).toBeNull();
 
     await waitFor(() => {
       expect(api.get).toHaveBeenCalledWith('/integrations/sidiq/branding');
     });
   });
 
-  it('menerapkan atribut autofill yang benar pada input email dan password', () => {
+  it('menerapkan atribut autofill yang benar pada input email dan password', async () => {
     renderLogin();
 
     const emailInput = screen.getByLabelText('Email');
@@ -57,21 +59,27 @@ describe('Login (SIDIQ-aligned)', () => {
     expect(passwordInput.getAttribute('type')).toBe('password');
     expect(passwordInput.getAttribute('autocomplete')).toBe('current-password');
     expect(passwordInput.hasAttribute('required')).toBe(true);
+
+    await waitFor(() => {
+      expect(api.get).toHaveBeenCalled();
+    });
   });
 
-  it('dapat toggle visibilitas password', () => {
+  it('dapat toggle visibilitas password', async () => {
     renderLogin();
 
     const passwordInput = screen.getByLabelText('Password');
     expect(passwordInput.getAttribute('type')).toBe('password');
 
-    const toggleBtn = screen.getByRole('button', { name: 'Tampilkan password' });
-    fireEvent.click(toggleBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Tampilkan password' }));
     expect(passwordInput.getAttribute('type')).toBe('text');
 
-    const hideBtn = screen.getByRole('button', { name: 'Sembunyikan password' });
-    fireEvent.click(hideBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Sembunyikan password' }));
     expect(passwordInput.getAttribute('type')).toBe('password');
+
+    await waitFor(() => {
+      expect(api.get).toHaveBeenCalled();
+    });
   });
 
   it('menampilkan nama pesantren dan background dinamis dari SIDIQ branding API', async () => {
@@ -79,6 +87,7 @@ describe('Login (SIDIQ-aligned)', () => {
       data: {
         pesantrenName: 'Pesantren Al-Hikmah',
         loginBackgroundUrl: 'https://cdn.example.com/bg.jpg',
+        primaryColor: '#00a313',
       },
     });
 

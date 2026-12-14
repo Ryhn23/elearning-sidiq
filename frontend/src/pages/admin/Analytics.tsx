@@ -1,109 +1,112 @@
 import { useQuery } from '@tanstack/react-query';
-import { Users, BookOpen, GraduationCap, CheckCircle2, UserPlus, TrendingUp } from 'lucide-react';
+import { Users, BookOpen, UserCheck, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 
-interface OverviewData {
+interface Overview {
   totals: { users: number; teachers: number; publishedCourses: number; enrollments: number; completedEnrollments: number };
   thisMonth: { newUsers: number; newEnrollments: number };
   topCourses: { id: string; title: string; slug: string; totalEnrolled: number }[];
-  recentEnrollments: { userId: string; courseTitle: string; enrolledAt: string }[];
 }
 
 export default function AdminAnalytics() {
-  const { data, isLoading } = useQuery({
+  const { data: d, isLoading } = useQuery({
     queryKey: ['analytics-overview'],
-    queryFn: async () => {
-      const res = await api.get<OverviewData>('/analytics/overview');
-      return res.data;
-    },
+    queryFn: async () => (await api.get<Overview>('/analytics/overview')).data,
   });
 
-  if (isLoading) {
-    return <div className="space-y-4"><Skeleton className="h-28 w-full rounded-xl" /><Skeleton className="h-64 w-full rounded-xl" /></div>;
-  }
-
-  const d = data;
-  const completionRate = d && d.totals.enrollments > 0 ? Math.round((d.totals.completedEnrollments / d.totals.enrollments) * 100) : 0;
+  const completionRate = d && d.totals.enrollments > 0
+    ? Math.round((d.totals.completedEnrollments / d.totals.enrollments) * 100)
+    : 0;
 
   const stats = [
-    { label: 'Total Pengguna', value: d?.totals.users ?? 0, icon: <Users className="h-5 w-5" />, color: 'text-primary bg-primary/10' },
-    { label: 'Ustadz / Pengajar', value: d?.totals.teachers ?? 0, icon: <GraduationCap className="h-5 w-5" />, color: 'text-emerald-700 bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300' },
-    { label: 'Kursus Terbit', value: d?.totals.publishedCourses ?? 0, icon: <BookOpen className="h-5 w-5" />, color: 'text-teal-700 bg-teal-100 dark:bg-teal-950/40 dark:text-teal-300' },
-    { label: 'Total Enrollment', value: d?.totals.enrollments ?? 0, icon: <TrendingUp className="h-5 w-5" />, color: 'text-primary bg-primary/10' },
+    { label: 'Total Pengguna', value: d?.totals.users ?? 0, icon: Users },
+    { label: 'Pengajar', value: d?.totals.teachers ?? 0, icon: ShieldCheck },
+    { label: 'Kursus Terbit', value: d?.totals.publishedCourses ?? 0, icon: BookOpen },
+    { label: 'Total Enrollment', value: d?.totals.enrollments ?? 0, icon: UserCheck },
   ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">Analitik Platform</h1>
-        <p className="mt-1 text-xs text-muted-foreground">Ringkasan performa dan metrik keterlibatan platform e-learning.</p>
-      </div>
+      <PageHeader
+        title="Analitik"
+        subtitle="Ringkasan data pengguna dan kursus."
+      />
 
       {/* Stats utama */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map((s) => (
-          <Card key={s.label} className="p-5 rounded-xl">
-            <div className="flex items-center gap-3.5">
-              <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${s.color}`}>{s.icon}</div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">{s.value}</p>
-                <p className="text-xs text-muted-foreground font-medium">{s.label}</p>
-              </div>
-            </div>
-          </Card>
-        ))}
+        {isLoading
+          ? Array.from({ length: 4 }).map((_, i) => (
+              <Card key={i}>
+                <CardHeader className="p-4 pb-2"><Skeleton className="h-4 w-24" /></CardHeader>
+                <CardContent className="p-4 pt-0"><Skeleton className="h-7 w-14" /></CardContent>
+              </Card>
+            ))
+          : stats.map((s) => {
+              const Icon = s.icon;
+              return (
+                <Card key={s.label}>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 md:p-6 pb-2">
+                    <CardTitle className="text-xs md:text-sm font-medium">{s.label}</CardTitle>
+                    <Icon className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                  <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
+                    <div className="text-2xl font-bold">{s.value}</div>
+                  </CardContent>
+                </Card>
+              );
+            })}
       </div>
 
-      {/* Bulan ini + completion */}
+      {/* Pertumbuhan & Penyelesaian */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="p-5 rounded-xl">
-          <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
-            <UserPlus className="h-4 w-4" /> Pertumbuhan Bulan Ini
-          </h3>
-          <div className="mt-4 grid grid-cols-2 gap-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Pertumbuhan Bulan Ini</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-2xl font-extrabold text-foreground">{d?.thisMonth.newUsers ?? 0}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Pengguna baru</p>
+              <p className="text-2xl font-bold">{d?.thisMonth.newUsers ?? 0}</p>
+              <p className="text-xs text-muted-foreground">Pengguna baru</p>
             </div>
             <div>
-              <p className="text-2xl font-extrabold text-foreground">{d?.thisMonth.newEnrollments ?? 0}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Pendaftaran baru</p>
+              <p className="text-2xl font-bold">{d?.thisMonth.newEnrollments ?? 0}</p>
+              <p className="text-xs text-muted-foreground">Pendaftaran baru</p>
             </div>
-          </div>
+          </CardContent>
         </Card>
-        <Card className="p-5 rounded-xl">
-          <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
-            <CheckCircle2 className="h-4 w-4" /> Tingkat Penyelesaian Materi
-          </h3>
-          <div className="mt-4 flex items-end gap-3">
-            <p className="text-3xl font-extrabold text-primary">{completionRate}%</p>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Tingkat Penyelesaian</CardTitle>
+          </CardHeader>
+          <CardContent className="flex items-end gap-3">
+            <p className="text-3xl font-bold">{completionRate}%</p>
             <p className="pb-1 text-xs text-muted-foreground">
-              {d?.totals.completedEnrollments ?? 0} dari {d?.totals.enrollments ?? 0} enrollment telah lulus 100%
+              {d?.totals.completedEnrollments ?? 0} dari {d?.totals.enrollments ?? 0} selesai
             </p>
-          </div>
+          </CardContent>
         </Card>
       </div>
 
       {/* Top kursus */}
-      <Card className="rounded-xl overflow-hidden">
-        <CardHeader className="py-4 px-6 border-b border-border">
-          <CardTitle className="text-sm font-semibold">Kursus Terpopuler</CardTitle>
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle>Kursus Terpopuler</CardTitle>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent>
           {(d?.topCourses.length ?? 0) === 0 ? (
-            <p className="py-8 text-center text-xs text-muted-foreground">Belum ada data kursus.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">Belum ada data kursus.</p>
           ) : (
             <ul className="divide-y divide-border">
               {d!.topCourses.map((c, i) => (
                 <li key={c.id} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-muted text-xs font-bold text-foreground">
-                    #{i + 1}
-                  </span>
+                  <span className="w-6 text-center text-xs font-mono text-muted-foreground">#{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">{c.title}</p>
-                    <p className="text-xs text-muted-foreground">{c.totalEnrolled} siswa terdaftar</p>
+                    <p className="truncate text-sm font-medium">{c.title}</p>
+                    <p className="text-xs text-muted-foreground">{c.totalEnrolled} peserta</p>
                   </div>
                 </li>
               ))}

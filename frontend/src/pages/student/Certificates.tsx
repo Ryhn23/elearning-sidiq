@@ -70,33 +70,31 @@ export default function StudentCertificates() {
   );
 
   return (
-    <div className="space-y-6 w-full pb-8">
-      {/* Standard Page Header */}
+    <div className="space-y-6">
       <PageHeader
-        title="Sertifikat Digital Saya"
-        subtitle="Unduh dan cetak sertifikat kelulusan digital resmi dengan kode verifikasi QR terintegrasi SIDIQ."
-        icon={Award}
+        title="Sertifikat"
+        subtitle="Daftar sertifikat kelulusan Anda."
         breadcrumbs={
-          <Link to="/student" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
-            <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Dasbor Santri
+          <Link to="/student" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
+            <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Dasbor
           </Link>
         }
       />
 
       {/* Tersedia untuk dibuat */}
       {available.length > 0 && (
-        <Card className="rounded-xl border-primary/20 bg-primary/5">
+        <Card className="border-primary/20 bg-primary/5">
           <CardContent className="p-5">
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-primary">Sertifikat Siap Diterbitkan</h2>
-            <ul className="divide-y divide-border/60">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary">Sertifikat Siap Diterbitkan</h3>
+            <ul className="divide-y divide-border">
               {available.map((e) => (
                 <li key={e.courseId} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-foreground">{e.course.title}</p>
-                    <p className="text-xs text-muted-foreground">Progress 100% — Seluruh silabus telah tuntas diselesaikan</p>
+                    <p className="text-xs text-muted-foreground">Progres 100%</p>
                   </div>
-                  <Button size="sm" loading={generateMutation.isPending} onClick={() => generateMutation.mutate(e.courseId)} className="gap-1.5 shadow-sm font-semibold">
-                    <Award className="h-3.5 w-3.5" /> Terbitkan Sertifikat
+                  <Button size="sm" loading={generateMutation.isPending} onClick={() => generateMutation.mutate(e.courseId)}>
+                    <Award className="mr-1.5 h-3.5 w-3.5" /> Terbitkan
                   </Button>
                 </li>
               ))}
@@ -106,8 +104,8 @@ export default function StudentCertificates() {
       )}
 
       {/* Daftar sertifikat */}
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="p-4 sm:p-6">
+      <Card>
+        <CardContent className="p-6">
           {certsLoading || enrollLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -156,8 +154,8 @@ export default function StudentCertificates() {
               ))}
             </ul>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -73,23 +73,18 @@ export default function CourseEditor() {
       {/* Step indicator */}
       <div className="flex flex-wrap gap-2">
         {STEPS.map((s) => {
-          const active = (isNew ? s.n === 1 : step === s.n);
+          const active = isNew ? s.n === 1 : step === s.n;
           const locked = isNew && s.n > 1;
           return (
-            <button
+            <Button
               key={s.n}
+              size="sm"
+              variant={active ? 'default' : 'outline'}
               onClick={() => goStep(s.n)}
               disabled={locked || active}
-              className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
-                active
-                  ? 'bg-primary text-primary-foreground shadow-xs'
-                  : locked
-                  ? 'cursor-not-allowed bg-muted/30 text-muted-foreground/40 border border-border/40'
-                  : 'bg-card border border-border text-muted-foreground hover:bg-muted/70 hover:text-foreground'
-              }`}
             >
               {s.n}. {s.label}
-            </button>
+            </Button>
           );
         })}
       </div>

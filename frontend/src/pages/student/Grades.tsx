@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { Star, FileText, ClipboardCheck, ArrowLeft } from 'lucide-react';
+import { ClipboardCheck, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table';
@@ -50,47 +51,44 @@ export default function Grades() {
   const gradedAssignments = assignments.filter((a) => a.score !== null).length;
 
   return (
-    <div className="space-y-6 w-full pb-8">
-      {/* Standard Page Header */}
+    <div className="space-y-6">
       <PageHeader
-        title="Nilai & Capaian Belajar"
-        subtitle="Rekapitulasi capaian kuis dan penilaian tugas mandiri seluruh kursus Anda di SIDIQ LMS."
-        icon={Star}
+        title="Rekap Nilai"
+        subtitle="Ringkasan hasil kuis dan tugas."
         breadcrumbs={
-          <Link to="/student" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
-            <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Dasbor Santri
+          <Link to="/student" className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
+            <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Dasbor
           </Link>
         }
       />
 
-      {/* Metric Tiles */}
+      {/* Stat Cards polos */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-primary">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Kuis Diikuti</span>
-          <span className="text-2xl font-bold text-foreground">{totalQuizzes}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Kuis Diikuti</span>
+          <div className="text-2xl font-bold text-foreground">{totalQuizzes}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-emerald-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Kuis Lulus</span>
-          <span className="text-2xl font-bold text-emerald-600">{passedQuizzes}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Kuis Lulus</span>
+          <div className="text-2xl font-bold text-foreground">{passedQuizzes}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-blue-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Tugas Terkumpul</span>
-          <span className="text-2xl font-bold text-blue-600">{totalAssignments}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Tugas Terkumpul</span>
+          <div className="text-2xl font-bold text-foreground">{totalAssignments}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-amber-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Tugas Dinilai</span>
-          <span className="text-2xl font-bold text-amber-600">{gradedAssignments}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Tugas Dinilai</span>
+          <div className="text-2xl font-bold text-foreground">{gradedAssignments}</div>
         </div>
       </div>
 
       {/* Kuis Table */}
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-border/40">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-            <Star className="h-4 w-4 text-primary" /> Hasil Evaluasi Kuis
-          </h3>
-        </div>
-        <div className="overflow-x-auto max-w-[calc(100vw-2rem)] md:max-w-full">
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Hasil Kuis</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
           {isLoading ? (
             <div className="p-6 space-y-3">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -130,19 +128,18 @@ export default function Grades() {
               </TableBody>
             </Table>
           )}
-        </div>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Tugas List */}
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-border/40">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-            <FileText className="h-4 w-4 text-primary" /> Nilai & Evaluasi Tugas Mandiri
-          </h3>
-        </div>
-        <div className="p-4 sm:p-6">
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Nilai Tugas</CardTitle>
+        </CardHeader>
+        <CardContent>
           {assignments.length === 0 ? (
-            <p className="py-8 text-center text-xs text-muted-foreground">Belum ada tugas yang dinilai oleh ustadz pengajar.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">Belum ada tugas yang dinilai.</p>
           ) : (
             <ul className="divide-y divide-border/60">
               {assignments.map((a) => (
@@ -172,8 +169,8 @@ export default function Grades() {
               ))}
             </ul>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

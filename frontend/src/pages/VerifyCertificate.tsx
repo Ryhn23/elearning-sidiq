@@ -83,8 +83,8 @@ export default function VerifyCertificate() {
 
           {/* Result */}
           {isLoading && (
-            <Card className="rounded-2xl p-8 text-center text-xs text-muted-foreground">
-              Memverifikasi data pada blockchain / database sertifikat...
+            <Card className="p-8 text-center text-sm text-muted-foreground">
+              Memverifikasi kode sertifikat...
             </Card>
           )}
 

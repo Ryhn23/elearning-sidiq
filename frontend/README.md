@@ -36,16 +36,16 @@ Catatan: player video, editor kuis, dan rich text editor dikembangkan custom tan
     ├── App.tsx              # router + lazy loading + providers (ThemeProvider, QueryClient, Toast)
     ├── index.css            # Tailwind v4 + design tokens SIDIQ ERP
     ├── layouts/             # AdminLayout, TeacherLayout, StudentLayout (wrapper AppShell + Outlet)
-    ├── pages/               # Landing, Login, Register, ForgotPassword, ResetPassword,
-    │                        # GoogleCallback, SsoLaunch, CourseCatalog, CourseDetail, CoursePlayer,
+    ├── pages/               # Login, Register, ForgotPassword, ResetPassword, GoogleCallback,
+    │                        # SsoLaunch, CourseCatalog, CourseDetail, CoursePlayer,
     │                        # VerifyCertificate, Profile, NotFound, student/*, teacher/*, admin/*
     ├── components/
     │   ├── ui/              # design system & Radix primitives
     │   ├── shared/          # AnnouncementWidget
     │   ├── course/          # QuizWidget, VideoPlayer, AssignmentWidget, DiscussionPanel, AnnouncementPanel
     │   ├── course/editor/   # CurriculumBuilder, LessonEditorPanel, QuizBuilder, FileUploader
-    │   ├── layout/          # AppShell, Header, Sidebar, PageHeader, NotificationBell, ThemeProvider, Footer
-    │   └── auth/            # RequireAuth, RequireRole, RoleDashboard
+    │   ├── layout/          # AppShell, Header, Sidebar, PageHeader, NotificationBell, ThemeProvider
+    │   └── auth/            # AuthShell, RequireAuth, RequireRole, RoleDashboard
     ├── lib/                 # api (axios+refresh), sanitize, utils, queryClient
     ├── store/               # authStore (Zustand)
     ├── hooks/               # useSession
@@ -60,7 +60,7 @@ Catatan: player video, editor kuis, dan rich text editor dikembangkan custom tan
 
 ## QA
 
-- Unit Test: **26/26 passed** (6 file di `src/tests/`, Vitest + Testing Library + jsdom)
+- Unit Test: **25/25 passed** (6 file di `src/tests/`, Vitest + Testing Library + jsdom)
 - Typecheck & Build: `tsc -b && vite build` — bersih
 - Lint: `oxlint` — 0 error
 - E2E: Playwright (`e2e/` — 8 spec files, dijalankan terhadap stack Docker di `http://localhost:8080`)

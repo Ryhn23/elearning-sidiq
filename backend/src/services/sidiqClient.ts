@@ -307,6 +307,7 @@ export async function pullPelajaranFromSidiq(): Promise<{
 export interface SidiqBranding {
   pesantrenName: string;
   loginBackgroundUrl: string;
+  primaryColor: string;
 }
 
 const BRANDING_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -321,8 +322,14 @@ function sanitizeBrandingUrl(raw: unknown): string {
   return '';
 }
 
+function sanitizeHexColor(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed) ? trimmed : '';
+}
+
 /**
- * Ambil nama pesantren & background login dari SIDIQ ERP (cache in-memory 5 menit).
+ * Ambil nama pesantren, background login, dan primaryColor dari SIDIQ ERP (cache in-memory 5 menit).
  * Selalu mengembalikan fallback aman jika SIDIQ tidak dapat dihubungi.
  */
 export async function fetchSidiqBranding(): Promise<SidiqBranding> {
@@ -332,6 +339,7 @@ export async function fetchSidiqBranding(): Promise<SidiqBranding> {
 
   let pesantrenName = 'Pondok Pesantren';
   let loginBackgroundUrl = '';
+  let primaryColor = '';
 
   const [adminRes, themeRes] = await Promise.allSettled([
     fetch(`${SIDIQ_API_URL}/api/v1/administrasi`, { signal: AbortSignal.timeout(2500) }),
@@ -355,12 +363,59 @@ export async function fetchSidiqBranding(): Promise<SidiqBranding> {
     try {
       const themeJson = (await themeRes.value.json()) as any;
       loginBackgroundUrl = sanitizeBrandingUrl(themeJson?.data?.loginBackgroundUrl);
+      primaryColor = sanitizeHexColor(themeJson?.data?.primaryColor);
     } catch {
       /* abaikan error parse, gunakan fallback */
     }
   }
 
-  const data: SidiqBranding = { pesantrenName, loginBackgroundUrl };
+  const data: SidiqBranding = { pesantrenName, loginBackgroundUrl, primaryColor };
   brandingCache = { data, expiresAt: Date.now() + BRANDING_CACHE_TTL_MS };
   return data;
+}
+
+export interface SidiqAnnouncement {
+  id: string;
+  judul: string;
+  konten: string;
+}
+
+const ANNOUNCEMENT_CACHE_TTL_MS = 2 * 60 * 1000;
+const announcementCache = new Map<string, { data: SidiqAnnouncement[]; expiresAt: number }>();
+
+/**
+ * Ambil pengumuman aktif dari SIDIQ ERP (cache in-memory 2 menit).
+ */
+export async function fetchSidiqAnnouncements(
+  target: 'santri' | 'guru_staf'
+): Promise<SidiqAnnouncement[]> {
+  const cached = announcementCache.get(target);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.data;
+  }
+
+  let list: SidiqAnnouncement[] = [];
+  try {
+    const res = await fetch(
+      `${SIDIQ_API_URL}/api/v1/pengumuman?active=true&target=${encodeURIComponent(target)}`,
+      { signal: AbortSignal.timeout(2500) }
+    );
+    if (res.ok) {
+      const json = (await res.json()) as any;
+      if (Array.isArray(json?.data)) {
+        list = json.data
+          .filter((item: any) => item && typeof item.judul === 'string' && typeof item.konten === 'string')
+          .map((item: any) => ({
+            id: String(item.id ?? item.judul),
+            judul: item.judul,
+            konten: item.konten,
+          }));
+      }
+    }
+  } catch {
+    /* fallback array kosong jika SIDIQ tidak dapat dihubungi */
+  }
+
+  announcementCache.set(target, { data: list, expiresAt: Date.now() + ANNOUNCEMENT_CACHE_TTL_MS });
+  return list;
 }

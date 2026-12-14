@@ -4,12 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, ArrowRight, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Badge } from '@/components/ui/Badge';
+import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Progress } from '@/components/ui/Progress';
 import { useToast } from '@/components/ui/useToast';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { cn } from '@/lib/utils';
 import type { EnrollmentItem } from '@/types/api';
 
 type Filter = 'all' | 'active' | 'completed';
@@ -49,41 +49,35 @@ export default function MyCourses() {
   ];
 
   return (
-    <div className="space-y-6 w-full pb-8">
-      {/* Standard Page Header */}
+    <div className="space-y-6">
       <PageHeader
         title="Kursus Saya"
-        subtitle="Daftar silabus aktif dan pemantauan progres ketuntasan belajar Anda di SIDIQ LMS."
-        icon={BookOpen}
+        subtitle="Daftar kursus yang sedang dan telah diikuti."
         actions={
           <Link to="/courses">
-            <Button size="sm" className="gap-1.5 font-semibold">
-              <BookOpen className="h-4 w-4" /> Jelajahi Katalog
+            <Button size="sm">
+              <BookOpen className="mr-1.5 h-4 w-4" /> Jelajahi Katalog
             </Button>
           </Link>
         }
       />
 
-      {/* Filter Tabs */}
+      {/* Filter Tabs gaya SIDIQ */}
       <div className="flex gap-2">
         {filters.map((f) => (
-          <button
+          <Button
             key={f.id}
+            size="sm"
+            variant={filter === f.id ? 'default' : 'outline'}
             onClick={() => setFilter(f.id)}
-            className={cn(
-              'rounded-xl px-4 py-2 text-xs font-semibold transition-all',
-              filter === f.id
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'border border-border bg-card text-muted-foreground hover:bg-muted/70',
-            )}
           >
             {f.label}
-          </button>
+          </Button>
         ))}
       </div>
 
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="p-4 sm:p-6">
+      <Card>
+        <CardContent className="p-6">
           {isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -158,8 +152,8 @@ export default function MyCourses() {
               ))}
             </ul>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

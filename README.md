@@ -110,7 +110,7 @@ npm test                       # Vitest (97 tests / 8 files)
 cd frontend
 npm run lint                   # Oxlint
 npm run build                  # tsc -b && vite build
-npm test                       # Vitest + Testing Library (26 tests / 6 files)
+npm test                       # Vitest + Testing Library (25 tests / 6 files)
 
 # Frontend E2E (butuh stack berjalan di http://localhost:8080)
 cd frontend
@@ -146,5 +146,5 @@ node scripts/loadtest.mjs
 - [x] **Fase 4 — Auth Lanjut, Analytics & Hardening**: refresh token rotation, Google OAuth, forgot/reset password, analytics admin, rate limiting, sanitasi XSS, body limit, security headers, CI workflow.
 - [x] **Fase 5 — UI/UX Polish & Behaviour Fix**: perbaikan redirect `RequireRole`, dashboard admin/teacher/student dengan statistik real, navigasi role.
 - [x] **Integrasi SIDIQ ERP**: migrasi `0003_sidiq_integration.sql`, SSO Launch (`/sso/launch`), S2S client HMAC-SHA256, sinkronisasi direktori user & mata pelajaran, serta outbox worker `sidiq_sync_queue`.
-- [x] **Overhaul UI/UX SIDIQ ERP**: tema Emerald Green (Tailwind v4), Light/Dark/System mode (`ThemeProvider`), collapsible sidebar + `AppShell`, `Header`, `PageHeader`, `AnnouncementWidget`, serta komponen Radix UI (`Dialog`, `DropdownMenu`, `ScrollArea`).
-- [x] **Verifikasi & Pembersihan Codebase**: pembersihan file boilerplate/obsolete, unused dependencies, dan unused locals; backend typecheck + build + **97/97 tests** lolos, frontend lint (0 error) + build + **26/26 tests** lolos.
+- [x] **Overhaul UI/UX SIDIQ ERP**: tema Emerald Green (Tailwind v4) + sinkronisasi `primaryColor` & `loginBackgroundUrl` dari SIDIQ, Light/Dark/System mode (`ThemeProvider`), collapsible sidebar + `AppShell`, `Header`, `PageHeader`, `AuthShell` ultra-minimal di `/` & `/login`, `AnnouncementWidget` real-time, serta komponen Radix UI (`Dialog`, `DropdownMenu`, `ScrollArea`).
+- [x] **Verifikasi & Pembersihan Codebase**: pembersihan file boilerplate/obsolete, unused dependencies, dan unused locals; backend typecheck + build + **97/97 tests** lolos, frontend lint (0 error) + build + **25/25 tests** lolos.

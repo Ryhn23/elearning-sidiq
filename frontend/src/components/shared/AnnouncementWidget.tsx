@@ -1,115 +1,84 @@
 import { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/Card';
-import { Bell, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
+import { useQuery } from '@tanstack/react-query';
+import { Megaphone, ChevronLeft, ChevronRight } from 'lucide-react';
+import { api } from '@/lib/api';
+import { sanitizeHtml } from '@/lib/sanitize';
 import { Button } from '@/components/ui/Button';
 
 interface AnnouncementItem {
   id: string;
-  title: string;
-  content: string;
-  date: string;
-  tag: string;
-  variant?: 'emerald' | 'amber' | 'blue';
+  judul: string;
+  konten: string;
 }
 
-const DEFAULT_ANNOUNCEMENTS: AnnouncementItem[] = [
-  {
-    id: '1',
-    title: 'Integrasi Akun Santri & Guru SIDIQ Aktif',
-    content: 'Akun e-learning Anda kini tersinkronisasi otomatis dengan database pusat Pesantren SIDIQ. Nilai dan progres belajar dapat dipantau langsung.',
-    date: 'Hari ini',
-    tag: 'Sistem Terpadu',
-    variant: 'emerald',
-  },
-  {
-    id: '2',
-    title: 'Jadwal Penilaian Akhir Semester Ganjil',
-    content: 'Seluruh materi kuis dan tugas wajib diselesaikan sebelum batas waktu evaluasi akademik pesantren pada pekan depan.',
-    date: '3 hari lalu',
-    tag: 'Akademik',
-    variant: 'amber',
-  },
-  {
-    id: '3',
-    title: 'Sertifikat Digital Otomatis Tersedia',
-    content: 'Santri yang telah menuntaskan kursus dengan nilai kelulusan di atas 70 dapat langsung mengunduh sertifikat digital berbarcode.',
-    date: 'Pekan ini',
-    tag: 'Fitur Baru',
-    variant: 'blue',
-  },
-];
+interface AnnouncementWidgetProps {
+  audience?: 'guru_staf' | 'santri';
+}
 
-export function AnnouncementWidget({ items = DEFAULT_ANNOUNCEMENTS }: { items?: AnnouncementItem[] }) {
+export function AnnouncementWidget({ audience }: AnnouncementWidgetProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const prev = () => {
-    setCurrentIndex((i) => (i === 0 ? items.length - 1 : i - 1));
-  };
+  const { data: announcements = [], isLoading } = useQuery({
+    queryKey: ['sidiq-announcements', audience ?? 'auto'],
+    queryFn: async () => {
+      const qs = audience ? `?target=${audience}` : '';
+      const res = await api.get<{ data: AnnouncementItem[] }>(`/integrations/sidiq/announcements${qs}`);
+      return res.data.data ?? [];
+    },
+    staleTime: 2 * 60 * 1000,
+    retry: false,
+  });
 
-  const next = () => {
-    setCurrentIndex((i) => (i === items.length - 1 ? 0 : i + 1));
-  };
+  if (isLoading || announcements.length === 0) {
+    return null;
+  }
 
-  const active = items[currentIndex] || items[0];
+  const current = announcements[currentIndex] || announcements[0];
 
   return (
-    <Card className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-emerald-500/5 shadow-sm overflow-hidden">
-      <div className="p-4 border-b border-border/40 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-            <Bell className="h-4 w-4" />
-          </div>
-          <div>
-            <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              Pengumuman & Info Terkini
-              <Sparkles className="h-3 w-3 text-amber-500" />
+    <div className="relative overflow-hidden rounded-xl border bg-gradient-to-r from-primary/5 via-card to-amber-500/5 p-4 shadow-xs transition-all duration-300 border-primary/20">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-2 mb-2.5">
+        <span className="inline-flex items-center gap-1.5 font-extrabold tracking-wider text-primary bg-primary/10 px-2.5 py-0.5 rounded-full uppercase text-[10px]">
+          <Megaphone className="h-3 w-3 text-primary" /> Pengumuman
+        </span>
+
+        {announcements.length > 1 && (
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-mono">
+              {currentIndex + 1} / {announcements.length}
             </span>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-6 w-6 rounded-md"
+              onClick={() => setCurrentIndex((prev) => (prev > 0 ? prev - 1 : announcements.length - 1))}
+              title="Sebelumnya"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-6 w-6 rounded-md"
+              onClick={() => setCurrentIndex((prev) => (prev < announcements.length - 1 ? prev + 1 : 0))}
+              title="Berikutnya"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
           </div>
-        </div>
-        <div className="flex items-center gap-1">
-          <span className="text-[11px] text-muted-foreground mr-1">
-            {currentIndex + 1}/{items.length}
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 w-7 p-0 rounded-lg hover:bg-muted"
-            onClick={prev}
-            title="Sebelumnya"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 w-7 p-0 rounded-lg hover:bg-muted"
-            onClick={next}
-            title="Berikutnya"
-          >
-            <ChevronRight className="h-3.5 w-3.5" />
-          </Button>
-        </div>
+        )}
       </div>
 
-      <CardContent className="p-4 space-y-2">
-        <div className="flex items-center gap-2">
-          <Badge
-            variant={active.variant === 'emerald' ? 'success' : active.variant === 'amber' ? 'warning' : 'outline'}
-            className="text-[10px] px-2 py-0.5"
-          >
-            {active.tag}
-          </Badge>
-          <span className="text-[10px] text-muted-foreground font-mono">{active.date}</span>
-        </div>
-        <h4 className="text-sm font-bold text-foreground leading-snug">
-          {active.title}
-        </h4>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {active.content}
-        </p>
-      </CardContent>
-    </Card>
+      <div className="space-y-1.5">
+        <h3 className="font-bold text-base md:text-lg text-foreground tracking-tight">
+          {current.judul}
+        </h3>
+        <div
+          className="text-sm text-foreground/85 leading-relaxed overflow-x-auto [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5 [&>p]:mb-1.5 [&>blockquote]:border-l-2 [&>blockquote]:border-primary/60 [&>blockquote]:pl-3 [&>blockquote]:italic [&>blockquote]:text-muted-foreground"
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(current.konten) }}
+        />
+      </div>
+    </div>
   );
 }
 

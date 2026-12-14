@@ -48,10 +48,7 @@ export default function Register() {
   };
 
   return (
-    <AuthShell
-      title="Buat Akun Baru"
-      description="Mulai perjalanan belajar mandiri di Sidiq E-Learning"
-    >
+    <AuthShell title="Daftar Akun" description="Pendaftaran akun E-Learning">
       <form onSubmit={handleRegister} className="space-y-4">
         <Input
           label="Nama Lengkap"

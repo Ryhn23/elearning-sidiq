@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, KeyRound, UserCircle2, Globe, CheckCircle2, XCircle, Bell } from 'lucide-react';
+import { KeyRound, Globe, CheckCircle2, XCircle, Bell } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/Button';
@@ -153,23 +153,13 @@ export default function Profile() {
   };
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <div className="mx-auto max-w-3xl px-4 py-8">
-        <Link to="/dashboard" className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
-          <ArrowLeft className="h-4 w-4" /> Kembali ke Dashboard
-        </Link>
+    <div className="space-y-6 max-w-4xl mx-auto">
+      <div>
+        <h2 className="text-3xl font-bold tracking-tight">Profil Saya</h2>
+        <p className="text-muted-foreground mt-1">Informasi detail mengenai akun dan data diri Anda.</p>
+      </div>
 
-        <div className="mb-6 flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-xs">
-            <UserCircle2 className="h-7 w-7" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-foreground">Profil Pengguna</h1>
-            {user && <p className="text-xs text-muted-foreground">{user.email}</p>}
-          </div>
-        </div>
-
-        <div className="space-y-6">
+      <div className="space-y-6">
           {/* Informasi Profil */}
           <Card>
             <CardHeader>
@@ -333,6 +323,5 @@ export default function Profile() {
           </Card>
         </div>
       </div>
-    </div>
   );
 }

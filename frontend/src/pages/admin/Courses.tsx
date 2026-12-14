@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Search, CheckCircle2, Archive, Eye, BookOpen } from 'lucide-react';
+import { Search, CheckCircle2, Archive, Eye } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table';
@@ -82,70 +83,70 @@ export default function AdminCourses() {
   const countDraft = courses.filter((c) => c.status === 'draft' || c.status === 'archived').length;
 
   return (
-    <div className="space-y-6 w-full pb-8">
-      {/* Page Header */}
+    <div className="space-y-6">
       <PageHeader
         title="Manajemen Kursus"
-        subtitle="Kelola seluruh katalog kursus, status publikasi silabus, dan moderasi konten."
-        icon={BookOpen}
+        subtitle="Kelola status dan publikasi kursus."
         actions={
           <Link to="/courses">
-            <Button size="sm" variant="outline" className="gap-1.5 font-semibold">
-              <Eye className="h-4 w-4" /> Lihat Katalog Publik
+            <Button size="sm" variant="outline">
+              <Eye className="mr-1.5 h-4 w-4" /> Lihat Katalog
             </Button>
           </Link>
         }
       />
 
-      {/* Metric Stat Tiles */}
+      {/* Stat Cards polos */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-primary">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Total Kursus</span>
-          <span className="text-2xl font-bold text-foreground">{totalCourses}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Total Kursus</span>
+          <div className="text-2xl font-bold text-foreground">{totalCourses}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-emerald-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Terpublikasi</span>
-          <span className="text-2xl font-bold text-emerald-600">{status === 'published' ? totalCourses : countPublished}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Terpublikasi</span>
+          <div className="text-2xl font-bold text-foreground">{status === 'published' ? totalCourses : countPublished}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-amber-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Menunggu Review</span>
-          <span className="text-2xl font-bold text-amber-600">{status === 'pending_review' ? totalCourses : countPending}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Menunggu Review</span>
+          <div className="text-2xl font-bold text-foreground">{status === 'pending_review' ? totalCourses : countPending}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-blue-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Draft & Arsip</span>
-          <span className="text-2xl font-bold text-blue-600">{countDraft}</span>
-        </div>
-      </div>
-
-      {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Cari judul atau instruktur..."
-            className="pl-9 rounded-xl"
-          />
-        </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <select
-            value={status}
-            onChange={(e) => { setStatus(e.target.value as typeof status); setPage(1); }}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground outline-none focus:border-primary transition-colors h-10 w-full sm:w-auto"
-          >
-            <option value="all">Semua Status (All)</option>
-            <option value="draft">Draft</option>
-            <option value="pending_review">Menunggu Review</option>
-            <option value="published">Published</option>
-            <option value="archived">Diarsipkan</option>
-          </select>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Draft & Arsip</span>
+          <div className="text-2xl font-bold text-foreground">{countDraft}</div>
         </div>
       </div>
 
-      {/* Table Container */}
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="overflow-x-auto max-w-[calc(100vw-2rem)] md:max-w-full">
+      {/* Card Tabel */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle>Daftar Kursus</CardTitle>
+          <CardDescription>Total {totalCourses} kursus tercatat.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                placeholder="Cari judul atau pengajar..."
+                className="pl-9"
+              />
+            </div>
+            <select
+              value={status}
+              onChange={(e) => { setStatus(e.target.value as typeof status); setPage(1); }}
+              className="flex h-9 w-full sm:w-auto rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              <option value="all">Semua Status</option>
+              <option value="draft">Draft</option>
+              <option value="pending_review">Menunggu Review</option>
+              <option value="published">Published</option>
+              <option value="archived">Diarsipkan</option>
+            </select>
+          </div>
+
+          <div className="overflow-x-auto">
           {isLoading ? (
             <div className="p-6 space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -233,8 +234,8 @@ export default function AdminCourses() {
           )}
         </div>
 
-        {/* Standard Pagination Footer */}
-        <div className="flex flex-col sm:flex-row items-center justify-between border-t border-border p-4 gap-3 text-xs text-muted-foreground">
+        {/* Pagination */}
+        <div className="flex flex-col sm:flex-row items-center justify-between border-t pt-4 gap-3 text-xs text-muted-foreground">
           <p>
             Menampilkan <span className="font-semibold text-foreground">{courses.length}</span> dari{' '}
             <span className="font-semibold text-foreground">{totalCourses}</span> kursus
@@ -245,25 +246,24 @@ export default function AdminCourses() {
               variant="outline"
               disabled={page <= 1 || isLoading}
               onClick={() => setPage((p) => p - 1)}
-              className="text-xs"
             >
               Sebelumnya
             </Button>
-            <span className="text-xs font-semibold text-foreground px-2">
-              Halaman {page} dari {totalPages}
+            <span className="text-xs font-medium text-foreground px-2">
+              {page} / {totalPages}
             </span>
             <Button
               size="sm"
               variant="outline"
               disabled={page >= totalPages || isLoading}
               onClick={() => setPage((p) => p + 1)}
-              className="text-xs"
             >
               Berikutnya
             </Button>
           </div>
         </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

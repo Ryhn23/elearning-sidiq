@@ -62,10 +62,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <AuthShell
-      title="Atur Ulang Password"
-      description="Buat password baru yang aman untuk akun Sidiq E-Learning Anda"
-    >
+    <AuthShell title="Atur Ulang Password" description="Buat password baru">
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label="Password Baru"

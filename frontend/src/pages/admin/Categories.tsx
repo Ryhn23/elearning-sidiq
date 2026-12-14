@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Pencil, Check, X, FolderOpen } from 'lucide-react';
+import { Plus, Trash2, Pencil, Check, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table';
@@ -95,77 +96,64 @@ export default function AdminCategories() {
   const list = categories ?? [];
 
   return (
-    <div className="space-y-6 w-full pb-8">
-      {/* Page Header */}
+    <div className="space-y-6">
       <PageHeader
-        title="Manajemen Kategori Kursus"
-        subtitle="Kelola taksonomi rumpun ilmu, bidang studi, dan pengelompokan silabus pesantren."
-        icon={FolderOpen}
+        title="Kategori Kursus"
+        subtitle="Kelola kategori kursus."
       />
 
-      {/* Metric Tiles */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-primary">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Total Kategori</span>
-          <span className="text-2xl font-bold text-foreground">{list.length}</span>
-        </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-emerald-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Status Taksonomi</span>
-          <span className="text-2xl font-bold text-emerald-600">Aktif Terhubung</span>
-        </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-blue-500 col-span-2 md:col-span-1">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Sinkronisasi Mapel</span>
-          <span className="text-2xl font-bold text-blue-600">SIDIQ Akademik</span>
+      {/* Stat Card tunggal real */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Total Kategori</span>
+          <div className="text-2xl font-bold text-foreground">{list.length}</div>
         </div>
       </div>
 
       {/* Form Tambah Kategori */}
-      <div className="rounded-xl border bg-card shadow-sm p-5 space-y-3">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-          <Plus className="h-4 w-4 text-primary" /> Tambah Rumpun Kategori Baru
-        </h3>
-        <form
-          onSubmit={(e) => { e.preventDefault(); createMutation.mutate(); }}
-          className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end pt-1"
-        >
-          <div>
-            <label htmlFor="cat-name" className="mb-1.5 block text-xs font-semibold text-foreground">
-              Nama Kategori
-            </label>
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle>Tambah Kategori</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form
+            onSubmit={(e) => { e.preventDefault(); createMutation.mutate(); }}
+            className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          >
             <Input
               id="cat-name"
+              label="Nama Kategori"
               value={name}
               onChange={(e) => { setName(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }}
-              placeholder="mis. Tahfidz & Al-Quran"
-              className="rounded-xl"
+              placeholder="mis. Pengembangan Web"
             />
-          </div>
-          <div>
-            <label htmlFor="cat-slug" className="mb-1.5 block text-xs font-semibold text-foreground">
-              Slug URL
-            </label>
             <Input
               id="cat-slug"
+              label="Slug URL"
               value={slug}
               onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }}
-              placeholder="tahfidz-al-quran"
-              className="rounded-xl font-mono text-xs"
+              placeholder="pengembangan-web"
+              className="font-mono text-xs"
             />
-          </div>
-          <Button
-            type="submit"
-            loading={createMutation.isPending}
-            disabled={!name.trim()}
-            className="h-10 gap-1.5 shadow-sm font-semibold"
-          >
-            <Plus className="h-4 w-4" /> Simpan
-          </Button>
-        </form>
-      </div>
+            <Button
+              type="submit"
+              loading={createMutation.isPending}
+              disabled={!name.trim()}
+            >
+              <Plus className="mr-1.5 h-4 w-4" /> Tambah
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
-      {/* Table Container */}
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="overflow-x-auto max-w-[calc(100vw-2rem)] md:max-w-full">
+      {/* Tabel Kategori */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle>Daftar Kategori</CardTitle>
+          <CardDescription>Total {list.length} kategori tercatat.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
           {isLoading ? (
             <div className="p-6 space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
@@ -273,8 +261,9 @@ export default function AdminCategories() {
               </TableBody>
             </Table>
           )}
-        </div>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

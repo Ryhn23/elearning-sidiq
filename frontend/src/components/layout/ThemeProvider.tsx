@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { api } from '@/lib/api';
 
 export type Theme = 'dark' | 'light' | 'system';
 
@@ -21,6 +22,38 @@ const initialState: ThemeProviderState = {
 };
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
+
+function hexToHslString(hex: string): string | null {
+  const clean = hex.trim();
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(clean)) return null;
+
+  let r = 0, g = 0, b = 0;
+  if (clean.length === 4) {
+    r = parseInt(clean[1] + clean[1], 16);
+    g = parseInt(clean[2] + clean[2], 16);
+    b = parseInt(clean[3] + clean[3], 16);
+  } else {
+    r = parseInt(clean.substring(1, 3), 16);
+    g = parseInt(clean.substring(3, 5), 16);
+    b = parseInt(clean.substring(5, 7), 16);
+  }
+  r /= 255; g /= 255; b /= 255;
+  const cmin = Math.min(r, g, b);
+  const cmax = Math.max(r, g, b);
+  const delta = cmax - cmin;
+  let h = 0, s = 0, l = 0;
+
+  if (delta !== 0) {
+    if (cmax === r) h = ((g - b) / delta) % 6;
+    else if (cmax === g) h = (b - r) / delta + 2;
+    else h = (r - g) / delta + 4;
+  }
+  h = Math.round(h * 60);
+  if (h < 0) h += 360;
+  l = (cmax + cmin) / 2;
+  s = delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+  return `${h} ${+(s * 100).toFixed(1)}% ${+(l * 100).toFixed(1)}%`;
+}
 
 export function ThemeProvider({
   children,
@@ -47,6 +80,19 @@ export function ThemeProvider({
     const root = window.document.documentElement;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
+    const applyDynamicColor = (primaryColor?: string, resolvedDark?: boolean) => {
+      if (resolvedDark || !primaryColor) {
+        root.style.removeProperty('--primary');
+        root.style.removeProperty('--ring');
+        return;
+      }
+      const hsl = hexToHslString(primaryColor);
+      if (hsl) {
+        root.style.setProperty('--primary', hsl);
+        root.style.setProperty('--ring', hsl);
+      }
+    };
+
     const applyTheme = () => {
       const resolvedDark = theme === 'dark' || (theme === 'system' && mediaQuery.matches);
       setIsDark(resolvedDark);
@@ -59,21 +105,61 @@ export function ThemeProvider({
         root.classList.add('light');
       }
 
-      // Update <meta name="color-scheme"> per modern web guidance
       const meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) {
         meta.setAttribute('content', theme === 'system' ? 'light dark' : theme);
       }
+
+      try {
+        const cached = localStorage.getItem('sidiq_branding_cache');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          applyDynamicColor(parsed.primaryColor, resolvedDark);
+        } else {
+          applyDynamicColor(undefined, resolvedDark);
+        }
+      } catch {
+        applyDynamicColor(undefined, resolvedDark);
+      }
     };
 
     applyTheme();
+
+    let cancelled = false;
+    api
+      .get<{ pesantrenName?: string; loginBackgroundUrl?: string; primaryColor?: string }>(
+        '/integrations/sidiq/branding',
+      )
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        const resolvedDark = theme === 'dark' || (theme === 'system' && mediaQuery.matches);
+        try {
+          localStorage.setItem(
+            'sidiq_branding_cache',
+            JSON.stringify({
+              pesantrenName: data.pesantrenName?.trim() || 'Pondok Pesantren',
+              bgUrl: data.loginBackgroundUrl?.trim() || '',
+              primaryColor: data.primaryColor?.trim() || '',
+            }),
+          );
+        } catch {
+          /* ignore */
+        }
+        applyDynamicColor(data.primaryColor, resolvedDark);
+      })
+      .catch(() => {
+        /* ignore */
+      });
 
     const listener = () => {
       if (theme === 'system') applyTheme();
     };
 
     mediaQuery.addEventListener('change', listener);
-    return () => mediaQuery.removeEventListener('change', listener);
+    return () => {
+      cancelled = true;
+      mediaQuery.removeEventListener('change', listener);
+    };
   }, [theme]);
 
   const setTheme = (newTheme: Theme) => {

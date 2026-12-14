@@ -4,6 +4,7 @@ import { Search, UserCog, ShieldCheck, ShieldX, Plus, Download, Pencil } from 'l
 import { api } from '@/lib/api';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table';
@@ -140,82 +141,80 @@ export default function AdminUsers() {
   const countAdmins = users.filter((u) => u.role === 'admin').length;
 
   return (
-    <div className="space-y-6 w-full pb-8">
-      {/* Standardized SIDIQ Page Header */}
+    <div className="space-y-6">
       <PageHeader
-        title="Manajemen Pengguna (User)"
-        subtitle="Kelola akun, peran, dan otorisasi pengguna seluruh ekosistem pembelajaran SIDIQ."
-        icon={UserCog}
+        title="Manajemen Pengguna"
+        subtitle="Kelola akun dan peran pengguna."
         actions={
           <>
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 font-semibold"
               loading={exporting}
               onClick={handleExportCsv}
             >
-              <Download className="h-4 w-4" /> Export CSV
+              <Download className="mr-1.5 h-4 w-4" /> Export CSV
             </Button>
             <Button
               size="sm"
-              className="gap-1.5 shadow-sm font-semibold"
               onClick={() => setShowCreateModal(true)}
             >
-              <Plus className="h-4 w-4" /> Tambah User
+              <Plus className="mr-1.5 h-4 w-4" /> Tambah User
             </Button>
           </>
         }
       />
 
-      {/* SIDIQ Metric Stat Tiles (Colored Left Border Pattern) */}
+      {/* Stat Cards polos gaya SIDIQ */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-primary">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Total Pengguna</span>
-          <span className="text-2xl font-bold text-foreground">{totalUsers}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Total Pengguna</span>
+          <div className="text-2xl font-bold text-foreground">{totalUsers}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-emerald-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Santri / Siswa</span>
-          <span className="text-2xl font-bold text-emerald-600">{role === 'student' ? totalUsers : countStudents}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Santri</span>
+          <div className="text-2xl font-bold text-foreground">{role === 'student' ? totalUsers : countStudents}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-blue-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Asatidz / Guru</span>
-          <span className="text-2xl font-bold text-blue-600">{role === 'teacher' ? totalUsers : countTeachers}</span>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Guru</span>
+          <div className="text-2xl font-bold text-foreground">{role === 'teacher' ? totalUsers : countTeachers}</div>
         </div>
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 flex flex-col gap-1 border-l-4 border-l-amber-500">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">Administrator</span>
-          <span className="text-2xl font-bold text-amber-600">{role === 'admin' ? totalUsers : countAdmins}</span>
-        </div>
-      </div>
-
-      {/* Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Cari nama atau email..."
-            className="pl-9 rounded-xl"
-          />
-        </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <select
-            value={role}
-            onChange={(e) => { setRole(e.target.value as typeof role); setPage(1); }}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground outline-none focus:border-primary transition-colors h-10 w-full sm:w-auto"
-          >
-            <option value="all">Semua Peran (All)</option>
-            <option value="student">Student (Santri / Siswa)</option>
-            <option value="teacher">Teacher (Asatidz / Guru)</option>
-            <option value="admin">Administrator</option>
-          </select>
+        <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">Admin</span>
+          <div className="text-2xl font-bold text-foreground">{role === 'admin' ? totalUsers : countAdmins}</div>
         </div>
       </div>
 
-      {/* Table Container in SIDIQ Card Style */}
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="overflow-x-auto max-w-[calc(100vw-2rem)] md:max-w-full">
+      {/* Card Tabel */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle>Daftar Pengguna</CardTitle>
+          <CardDescription>Total {totalUsers} pengguna tercatat.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                placeholder="Cari nama atau email..."
+                className="pl-9"
+              />
+            </div>
+            <select
+              value={role}
+              onChange={(e) => { setRole(e.target.value as typeof role); setPage(1); }}
+              className="flex h-9 w-full sm:w-auto rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              <option value="all">Semua Peran</option>
+              <option value="student">Santri</option>
+              <option value="teacher">Guru</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <div className="overflow-x-auto">
           {isLoading ? (
             <div className="p-6 space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -306,8 +305,8 @@ export default function AdminUsers() {
           )}
         </div>
 
-        {/* Standard Pagination Footer */}
-        <div className="flex flex-col sm:flex-row items-center justify-between border-t border-border p-4 gap-3 text-xs text-muted-foreground">
+        {/* Pagination */}
+        <div className="flex flex-col sm:flex-row items-center justify-between border-t pt-4 gap-3 text-xs text-muted-foreground">
           <p>
             Menampilkan <span className="font-semibold text-foreground">{users.length}</span> dari{' '}
             <span className="font-semibold text-foreground">{totalUsers}</span> pengguna
@@ -318,25 +317,24 @@ export default function AdminUsers() {
               variant="outline"
               disabled={page <= 1 || isLoading}
               onClick={() => setPage((p) => p - 1)}
-              className="text-xs"
             >
               Sebelumnya
             </Button>
-            <span className="text-xs font-semibold text-foreground px-2">
-              Halaman {page} dari {totalPages}
+            <span className="text-xs font-medium text-foreground px-2">
+              {page} / {totalPages}
             </span>
             <Button
               size="sm"
               variant="outline"
               disabled={page >= totalPages || isLoading}
               onClick={() => setPage((p) => p + 1)}
-              className="text-xs"
             >
               Berikutnya
             </Button>
           </div>
         </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Modal Tambah User */}
       <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
